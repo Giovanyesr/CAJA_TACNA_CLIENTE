@@ -19,6 +19,15 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberDni = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthViewModel>();
+      if (auth.sesionActiva) Navigator.pushReplacementNamed(context, '/home');
+    });
+  }
+
+  @override
   void dispose() {
     _cardController.dispose();
     _dniController.dispose();

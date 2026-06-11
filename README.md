@@ -1,17 +1,44 @@
-# appbanco_cajatacna_cliente
+# Caja Tacna - Banca Móvil (Clientes)
 
-A new Flutter project.
+App móvil para clientes de **Caja Tacna**. Consulta de saldos de ahorro, tarjetas de crédito, y seguimiento de solicitudes en tiempo real.
 
-## Getting Started
+## Credenciales de prueba
 
-This project is a starting point for a Flutter application.
+| DNI | Número tarjeta | Contraseña |
+|---|---|---|
+| `12345678` | `4111111111111111` | `202610` |
 
-A few resources to get you started if this is your first Flutter project:
+## Funcionalidades
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Inicio de sesión con DNI o número de tarjeta VISA
+- Dashboard con saldo de cuenta de ahorros y deuda de tarjeta
+- Lista de cuentas de ahorro con saldos
+- Tarjetas de crédito: límite, deuda, disponible
+- Seguimiento de solicitudes de crédito creadas por asesores
+- Perfil del cliente
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Stack
+
+- Flutter 3.41 / Dart 3.11
+- Provider (MVVM)
+- Supabase (Auth + PostgreSQL)
+
+## Requisitos
+
+- Flutter SDK 3.41+
+- Conexión a Internet
+- Supabase project configurado (ver README raíz)
+
+## Instalación
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Build
+
+```bash
+flutter build apk --debug
+# APK: build/app/outputs/flutter-apk/app-debug.apk
+```

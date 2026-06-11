@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 import '../../viewmodel/home_viewmodel.dart';
 import '../../viewmodel/auth_viewmodel.dart';
 import '../../ui/theme/app_theme.dart';
+import 'cuentas_screen.dart';
+import 'creditos_screen.dart';
+import 'perfil_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -14,59 +17,40 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
 
+  static const _titulos = ['Inicio', 'Cuentas', 'Créditos', 'Perfil'];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<HomeViewModel>().loadDashboard();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final homeViewModel = context.watch<HomeViewModel>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Caja Tacna"),
+        title: Text(_titulos[_selectedIndex]),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () {
-              context.read<AuthViewModel>().resetState();
-              Navigator.pushReplacementNamed(context, '/');
+            onPressed: () async {
+              await context.read<AuthViewModel>().resetState();
+              if (context.mounted) Navigator.pushReplacementNamed(context, '/');
             },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Hola, ${homeViewModel.clientName}",
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 24),
-            _buildProductCard(
-              title: "Cuenta de Ahorros",
-              subtitle: "Saldo disponible",
-              amount: homeViewModel.savingsBalance,
-              icon: Icons.account_balance_wallet,
-              color: Colors.green.shade700,
-            ),
-            const SizedBox(height: 16),
-            _buildProductCard(
-              title: "Tarjeta de Crédito",
-              subtitle: "Monto pendiente",
-              amount: homeViewModel.creditCardDebt,
-              icon: Icons.credit_card,
-              color: AppColors.primaryRed,
-            ),
-          ],
-        ),
-      ),
+      body: _buildBody(homeViewModel),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppColors.primaryRed,
         onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
+          setState(() { _selectedIndex = index; });
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Inicio"),
@@ -78,24 +62,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildProductCard({
-    required String title,
-    required String subtitle,
-    required double amount,
-    required IconData icon,
-    required Color color,
-  }) {
+  Widget _buildBody(HomeViewModel vm) {
+    if (vm.loading) return const Center(child: CircularProgressIndicator());
+    switch (_selectedIndex) {
+      case 0:
+        return _buildInicio(vm);
+      case 1:
+        return const CuentasScreen();
+      case 2:
+        return const CreditosScreen();
+      case 3:
+        return const PerfilScreen();
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildInicio(HomeViewModel vm) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Hola, ${vm.clientName}", style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 24),
+          _buildCard("Cuenta de Ahorros", "Saldo disponible", vm.savingsBalance, Icons.account_balance_wallet, Colors.green.shade700),
+          const SizedBox(height: 16),
+          _buildCard("Tarjeta de Crédito", "Monto pendiente", vm.creditCardDebt, Icons.credit_card, AppColors.primaryRed),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCard(String title, String subtitle, double amount, IconData icon, Color color) {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: color.withAlpha(26),
-              child: Icon(icon, color: color),
-            ),
+            CircleAvatar(backgroundColor: color.withAlpha(26), child: Icon(icon, color: color)),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -106,14 +113,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
             ),
-            Text(
-              "S/ ${amount.toStringAsFixed(2)}",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: color,
-              ),
-            ),
+            Text("S/ ${amount.toStringAsFixed(2)}", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: color)),
           ],
         ),
       ),

@@ -1,40 +1,48 @@
 import 'package:flutter/foundation.dart';
+import '../services/api_service.dart';
 
 enum AuthState { loading, success, error, idle }
 
 class AuthViewModel extends ChangeNotifier {
+  final SupabaseService _api;
+
   AuthState _state = AuthState.idle;
   AuthState get state => _state;
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  // Credenciales hardcodeadas para la entrega S9
-  final String _validUser = "12345678";
-  final String _validPass = "123456";
+  SupabaseService get api => _api;
 
-  Future<bool> login(String user, String pass) async {
+  AuthViewModel(this._api);
+
+  bool get sesionActiva => _api.client.auth.currentSession != null;
+
+  Future<bool> login(String identificador, String password) async {
     _state = AuthState.loading;
     notifyListeners();
 
-    // Simulamos un delay de red
-    await Future.delayed(const Duration(seconds: 1));
-
-    // Ahora permite ingresar con cualquier contraseña, siempre que se ingrese un usuario/DNI
-    if (user.isNotEmpty && pass.isNotEmpty) {
+    try {
+      await _api.login(identificador, password);
       _state = AuthState.success;
       _errorMessage = null;
       notifyListeners();
       return true;
-    } else {
+    } on ApiException catch (e) {
       _state = AuthState.error;
-      _errorMessage = "Por favor, complete todos los campos";
+      _errorMessage = e.message;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _state = AuthState.error;
+      _errorMessage = 'Error de conexión: ${e.toString()}';
       notifyListeners();
       return false;
     }
   }
 
-  void resetState() {
+  Future<void> resetState() async {
+    await _api.logout();
     _state = AuthState.idle;
     _errorMessage = null;
     notifyListeners();
